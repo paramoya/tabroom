@@ -19,7 +19,12 @@ The site is a copy of Tab Room that keeps your band's songs and recordings in yo
 5. **Paste the security rules.**
    1. In Firestore, open the **Rules** tab.
    2. Replace everything there with the contents of `firestore.rules`, then click **Publish**.
-6. **Get the site settings.**
+6. **Create the live database** (for seeing who's online and where their cursor is).
+   1. Open **Build → Realtime Database** and click **Create Database**.
+   2. Pick the location nearest you and start in **locked mode**.
+   3. Open its **Rules** tab, replace everything with the contents of `database.rules.json`, and click **Publish**.
+   4. Copy the database address shown at the top of the **Data** tab, which looks like `https://tab-room-default-rtdb.firebaseio.com`. It goes in `config.js` as `databaseURL`.
+7. **Get the site settings.**
    1. Open **Project settings** (the gear icon at the top left).
    2. Under **Your apps**, click the **</>** (web) icon, give it a name such as `tabroom` and register it.    3. Firebase shows a block of settings beginning `const firebaseConfig = {`. Copy that block and send it to Claude.
 
@@ -34,9 +39,13 @@ Choose one host:
 
 ## 3. Use it
 
-1. Open the site and click **Start a band space**.
-2. In Tab Room, open **Share → Copy link** and send that link to your band. It's the only key to the space, so keep it within the band.
-3. Load each song's recording once. It's converted to a small copy and stored for everyone.
+1. Open the site and click **Start a new band**. Tab Room shows your **band code**, for example `K7QM-3PRT-W9XA`.
+2. Send the code to your bandmates. They open the site, type the code, and pick a name and a colour. Anyone with the code can open and edit the songs, so keep it within the band.
+3. Everyone sees who's online as name tags in their colours at the top. Each person's cursor shows in the tab with their name on it, and notes someone else changes light up in that person's colour. Two people can edit the same song at once: their changes are merged note by note.
+4. Load each song's recording once. It's converted to MP3 and stored for everyone, so it plays on phones too.
+5. On a phone, tap a spot in the tab and use the fret pad at the bottom to type frets.
+
+Band spaces made before band codes existed still open from their old invite link. To give one a code, open **Share → Give this band a code**; the songs and recordings are copied over.
 
 ## Limits of the free plan
 

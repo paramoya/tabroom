@@ -196,6 +196,7 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .scrim{position:fixed;inset:0;z-index:19;background:#0003}.scrim[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.drawer,.sbt{transition:none}}
 @media(max-width:700px){.hint{display:none}.ttl{max-width:70vw}}
+
 /* ---------- Studio look: a dark CAD-workstation layout (toolbar, command line, viewports, side panel, status bar) ---------- */
 #cmd,#side{display:none}
 body.studio{--bg:#303030;--paper:#262626;--ink:#d9d9d9;--mut:#9a9a9a;--line:#474747;--str:#5b5b5b;--tick:#2f2f2f;--acc:#e0533d;--sel:#4a9eff;--selbg:#22364f;--ok:#4cc38a;--mid:#e0b040;--bad:#ff6b5c;
@@ -260,6 +261,56 @@ body.studio #side{grid-area:side;display:flex;flex-direction:column;margin:6px 6
 .props{display:grid;grid-template-columns:88px 1fr;gap:0;border-top:1px solid #444}
 .props div{padding:4px 6px;border-bottom:1px solid #383838}.props div:nth-child(odd){color:#9a9a9a}
 .sidep .btn{margin-top:8px}
+/* ---------- who is here (band site) ---------- */
+#who{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:45vw}
+#who[hidden]{display:none}
+.who{flex:none;height:24px;padding:0 9px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink);font-weight:600;font-size:12px;line-height:1;font-family:inherit;cursor:pointer;white-space:nowrap}
+.who.me{background:var(--c);color:#111}
+.who.away{opacity:.55;border-style:dashed}
+.pcur{position:absolute;height:24px;border:2px solid var(--c);border-radius:4px;box-sizing:border-box;pointer-events:none;z-index:3}
+.pcur::after{content:attr(data-name);position:absolute;left:-2px;bottom:100%;background:var(--c);color:#111;font:600 10px/1.5 'Instrument Sans',system-ui,sans-serif;padding:0 5px;border-radius:3px 3px 3px 0;white-space:nowrap}
+b.n.flash{animation:flash 2.6s ease-out}
+@keyframes flash{0%,55%{box-shadow:0 0 0 2px var(--c),0 0 12px var(--c);background:color-mix(in srgb,var(--c) 35%,var(--paper))}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){b.n.flash{animation:none;box-shadow:0 0 0 2px var(--c)}}
+@media(max-width:760px){#who{max-width:none;flex:0 1 auto}#who .who{padding:0 7px;font-size:11px}#who .who:not(.me){max-width:76px;overflow:hidden;text-overflow:ellipsis}}
+/* ---------- phones: one column, the recording on top, the tab filling the screen, transport at the bottom ---------- */
+#fpad{display:none}
+@media(max-width:760px){
+  html,body{height:100%;height:100dvh}
+  body{display:block}
+  #keys,body.studio #side,#chips,#lookb,#keysb,#st{display:none!important}
+  #app,body.studio #app{height:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top" "tools" "wave" "sheet" "fpad" "tp"}
+  #lane{display:contents}
+  .top,body.studio .top{grid-area:top;flex-wrap:nowrap;gap:6px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));min-height:0}
+  body.studio .top::before{display:none}
+  .top .ttl{flex:1;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  .ltools,body.studio .ltools{grid-area:tools;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 8px;gap:6px}
+  .ltools::-webkit-scrollbar,.tp::-webkit-scrollbar{display:none}
+  .ltools>*,.ltools .g,.tp>*{flex:none}
+  .wv,body.studio .wv{grid-area:wave;height:80px;margin:4px 6px 0}
+  #sheet,body.studio #sheet{grid-area:sheet;margin:4px 0 0;border-left:0;border-right:0;padding:2px 6px 40px;-webkit-overflow-scrolling:touch}
+  .tp,body.studio .tp{grid-area:tp;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .tp .play,body.studio .tp .play{width:44px;height:44px;border-radius:50%}
+  .tp .play svg,body.studio .tp .play svg{width:18px;height:18px}
+  .hint{display:none}
+  .ib,body.studio .ib{width:40px;height:40px}
+  .btn,.tg,body.studio .btn,body.studio .tg,body.studio .btn.sm,.btn.sm,.tp select,body.studio .tp select{height:36px;font-size:14px}
+  .pop,body.studio .pop{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-width:none;max-height:80vh;max-height:80dvh;border-radius:14px 14px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom));font-size:15px}
+  .pop input,.pop select,body.studio .pop input,body.studio .pop select,body.studio .pop textarea{height:40px;font-size:16px}
+  .drawer{width:100%!important;max-width:none}
+  #toast{left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));transform:none;max-width:none}
+}
+/* the fret pad: on touch screens, tap a spot in the tab, then a fret */
+@media(pointer:coarse){
+  body.padon #fpad{grid-area:fpad;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px;background:var(--bg);border-top:1px solid var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  #fpad button{height:42px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:600 17px 'JetBrains Mono',monospace;padding:0}
+  #fpad button.k{font:500 14px 'Instrument Sans',system-ui,sans-serif;color:var(--mut)}
+  #fpad button:active{background:var(--sel);color:#fff}
+}
+@media(pointer:coarse) and (min-width:761px){
+  body.padon:not(.studio) #app{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+  body.padon.studio #app{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "tools tools" "wave side" "sheet side" "fpad fpad" "tp tp"}
+}
 </style>
 </head>
 <body>
@@ -269,6 +320,7 @@ body.studio #side{grid-area:side;display:flex;flex-direction:column;margin:6px 6
   <button class="ib" id="libb" aria-label="Songs" title="Songs"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
   <button class="ttl" id="ttl" title="Song details"><b id="ttlt">Tab Room</b><span id="ttla"></span></button>
   <div class="chips" id="chips"></div>
+  <div id="who" hidden></div>
   <span id="st">Opening…</span>
   <button class="ib" id="keysb" title="Shortcuts and tools (?)" aria-label="Shortcuts and tools"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M7.8 7.8a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.5v.4M10 14.6v.1"/></svg></button>
   <button class="ib" id="lookb" aria-pressed="false" title="Switch to the Studio look" aria-label="Switch look"><svg viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="1"/><path d="M3 8h14M12 8v8"/></svg></button>
@@ -281,6 +333,7 @@ body.studio #side{grid-area:side;display:flex;flex-direction:column;margin:6px 6
   <input type="file" id="af" hidden accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg,.oga,.aif,.aiff">
 </section>
 <main id="sheet" tabindex="0" aria-label="Tab sheet"></main>
+<div id="fpad" aria-label="Fret pad"></div>
 <footer class="tp" id="tp"></footer>
 <div id="cmd"><div id="cmdlog"><div>Type a command and press Enter. Type help for the list; Tab completes.</div></div><label>Command:<input id="cmdin" autocomplete="off" spellcheck="false" aria-label="Command"></label></div>
 <aside id="side" aria-label="Panels"><div id="sidet" role="tablist"><button data-st="sec" aria-selected="true">Sections</button><button data-st="song" aria-selected="false">Song</button><button data-st="help" aria-selected="false">Help</button></div>
@@ -300,6 +353,7 @@ body.studio #side{grid-area:side;display:flex;flex-direction:column;margin:6px 6
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
 <script src="config.js"></script>
 <script src="site.js"></script>
 <script>
@@ -371,7 +425,11 @@ function touch(id){const s=S.songs[id];if(s)s.updated=Date.now();dirty.add(id);c
 async function flush(){
   if(S.mode==='local'){dirty.clear();saveLocal();st('Saved in this browser');return}
   for(const id of[...dirty]){if(busy.has(id))continue;dirty.delete(id);busy.add(id);const s=S.songs[id];
-    try{s?await col.doc(id).set(toDoc(s)):await col.doc(id).delete()}
+    try{if(!s){await col.doc(id).delete();delete BASE[id]}
+      else{const d=col.doc(id),mine=toDoc(s);let wrote;
+        if(d.transact)wrote=noBy(await d.transact(srv=>({...(srv?merge3(BASE[id],mine,noBy(srv)):mine),by:UID||''})));else{await d.set({...mine,by:UID||''});wrote=mine}
+        BASE[id]=wrote;const now=S.songs[id];
+        if(now&&!same(wrote,mine)){const next=dirty.has(id)?merge3(mine,toDoc(now),wrote):wrote;adopt(id,next);if(id===S.cur){chg();refreshLoop();if(!DR&&!document.querySelector('#ren,#chi')){renderTop();renderSheet();renderLane()}}renderLib()}}}
     catch(e){if(e?.code==='invalid_argument'||e?.code==='permission_denied'){S.ro=true;toast('You can read these songs but not change them. Ask the owner for Contributor access.')}
       else if(e?.code==='quota_exceeded')toast('The song library is full: delete a song to add more.');else{dirty.add(id);toast('Couldn’t save just now. Retrying.')}}
     busy.delete(id)}
@@ -413,7 +471,7 @@ function undo(r){const s=cur();if(!s)return;const from=r?S.redo:S.undo,to=r?S.un
   const o=JSON.parse(from.pop());s.sections=o.x;s.offset=o.o;s.bpm=o.b;fixCur();chg();touch(s.id);renderSheet();renderLane();renderTop();toast(r?'Redone':'Undone')}
 
 /* ---------- top, library, popovers ---------- */
-function renderTop(){const s=cur();$('ttlt').textContent=s?s.title:'Tab Room';$('ttla').textContent=s?s.artist:'';
+function renderTop(){renderWho();const s=cur();$('ttlt').textContent=s?s.title:'Tab Room';$('ttla').textContent=s?s.artist:'';
   $('chips').innerHTML=s?[['tempo',s.bpm?(+s.bpm.toFixed(2))+' bpm':'Set tempo'],['key',s.key==null?'Set key':keyName(s)],['meter',s.beats?s.beats+'/4':'Set time'],['inst',TUNS[s.tun].n]].map(([k,l])=>`<button class="chip" data-chip="${k}">${esc(l)}</button>`).join(''):'';
   document.title=s?s.title+' · Tab Room':'Tab Room';renderSide()}
 const sorted=()=>Object.values(S.songs).sort((a,b)=>a.title.localeCompare(b.title));
@@ -433,8 +491,10 @@ function songPop(a){const s=cur();if(!s)return;const fl=flats(s.key,s.mode);
   <label for="p-n">Notes for the band</label><textarea id="p-n" data-sf="memo" placeholder="Feel, cues, who counts it in…">${esc(s.memo)}</textarea>
   <div class="row"><button class="btn sm" data-pa="tr-1">Shift notes down ½</button><button class="btn sm" data-pa="tr1">Shift notes up ½</button><span class="sp"></span><button class="btn sm dan" data-pa="delsong">Delete song</button></div>`)}
 function sharePop(a){const can=S.mode==='local'||!!DL||SITE;openPop(a,`<h3>Share with the band</h3>
-  ${SITE?`<p><b>Invite link:</b> anyone with this link can open and edit this band’s songs and recordings, with no account. Edits show up for everyone as they save. Only send it to your band.</p>
-  <div class="row"><input id="p-inv" readonly value="${esc(SITE.invite)}"><button class="btn sm pri" data-pa="copyinv">Copy link</button></div><hr>`:''}
+  ${SITE&&SITE.code?`<p><b>Band code:</b> bandmates open <b>${esc(SITE.site.replace(/^https?:\/\//,''))}</b> and type this code. No account needed. Anyone with the code can edit, so keep it within the band.</p>
+  <div class="row"><input id="p-inv" class="mono" readonly value="${esc(SITE.code)}"><button class="btn sm pri" data-pa="copyinv">Copy code</button></div><hr>`:''}
+  ${SITE&&SITE.legacy?`<p><b>Invite link:</b> this band space was made with an invite link. Give it a band code so bandmates can join by typing it; the songs and recordings are copied over, and the old link keeps working.</p>
+  <div class="row"><button class="btn sm pri" data-pa="mkcode">Give this band a code</button></div><p class="small" id="p-mig"></p><hr>`:''}
   <p><b>Band file:</b> one file with the app, the tab and the recording. Bandmates just open it in a browser: no account, no internet, nothing to import. Their changes stay on their computer; they can send a band file back, and you add it with Import.</p>
   ${can?`<div class="row"><button class="btn sm pri" data-pa="bfsong">Download band file: this song</button><button class="btn sm" data-pa="bfall">All songs</button></div><p class="small" id="p-bfs"></p>`:'<p class="small">Downloads aren’t available in this view.</p>'}
   ${S.mode==='local'||SITE?'':'<p class="small">Or share this page from the Share menu at the top of Claude, for bandmates with Claude accounts: they then edit the same songs live.</p>'}
@@ -557,7 +617,7 @@ function secHTML(s,x,i){const op=TUNS[s.tun].o,rows=op.slice().reverse(),n=op.le
   const AC0='#d98f12',asg=new Map(),arow=new Set();for(const a of x.ann){const b0=bAt(G,a.p0),b1=bAt(G,a.p1);arow.add(Math.floor(b0/per));for(let b=b0;b<=b1;b++){if(!asg.has(b))asg.set(b,[]);asg.get(b).push({a,l:Math.max(a.p0,G.st[b])-G.st[b],r:Math.min(a.p1,G.st[b+1]-1)-G.st[b],f:b===b0,e:b===b1})}}
   for(let b=0;b<x.bars;b++){const sb=G.ns[b],bb=sb/x.sub,ov=Math.abs(bb-bt)>1e-6;if(b%per===0)o+=(b?'</div>':'')+`<div class="trow${arow.has(b/per)?' ha':''}"><div class="lab">${rows.map(v=>`<span>${esc(strName(s,v,op.indexOf(v)))}</span>`).join('')}</div>`;
     const E=eff[b];o+=`<div class="bar${b%per===0?' f':''}${ov?' ov':''}" data-b="${b}" style="flex-grow:${(bb/bt).toFixed(4)}"><div class="cr"><button class="bno" data-a="bar" data-b="${b}" title="Bar length: cut this bar short, extend it, insert or delete bars">${barNo(i,b)}${ov?`<em>${meterLbl(bb)}</em>`:''}</button><button class="chd ${E.src||'e'}" data-a="chord" data-b="${b}" title="${E.src==='guess'?'Best guess from the notes. Click to change.':E.src==='set'?'Chord you set. Click to change.':'Add a chord'}">${E.c?esc(E.c):'+ chord'}</button></div><div class="stf" style="--n:${n};--bt:${bb}" data-i="${i}" data-b="${b}">`;
-    for(const q of by.get(b)||[]){const row=rows.indexOf(q.str);if(row<0)continue;o+=`<b class="n${q.t==='x'?' x':''}${q.f>9&&q.t!=='x'?' w2':''}${q.nd?' nd':''}" style="left:${((q.s+.5+(q.nd||0)*x.sub)/sb*100).toFixed(3)}%;top:${row*R+R/2}px">${q.t&&q.t!=='x'?`<i>${esc(q.t)}</i>`:''}${q.t==='x'?'x':q.f}</b>`}
+    for(const q of by.get(b)||[]){const row=rows.indexOf(q.str);if(row<0)continue;o+=`<b class="n${q.t==='x'?' x':''}${q.f>9&&q.t!=='x'?' w2':''}${q.nd?' nd':''}" data-k="${q.s}|${q.str}" style="left:${((q.s+.5+(q.nd||0)*x.sub)/sb*100).toFixed(3)}%;top:${row*R+R/2}px">${q.t&&q.t!=='x'?`<i>${esc(q.t)}</i>`:''}${q.t==='x'?'x':q.f}</b>`}
     if(RS)for(const q of RS[b])o+=`<span class="rst" title="${RN[q.k]}" style="left:${q.k==='w'?50:((q.p+q.n/2)/sb*100).toFixed(3)}%">${RG[q.k]}</span>`;
     let tags='';for(const g of asg.get(b)||[]){const c=g.a.c||AC0;o+=`<div class="abox${g.f?' f':''}${g.e?' e':''}" style="--ac:${c};left:${(g.l/sb*100).toFixed(3)}%;width:${((g.r-g.l+1)/sb*100).toFixed(3)}%;top:${(n-1-g.a.s1)*R+1}px;height:${(g.a.s1-g.a.s0+1)*R-2}px"></div>`;
       if(g.f)tags+=`<button class="atag" data-ann="${esc(g.a.id)}" style="--ac:${c};left:${(g.l/sb*100).toFixed(3)}%" title="Edit note">${esc(g.a.txt||'Note')}</button>`}
@@ -570,7 +630,7 @@ function placeCur(scroll){const s=cur();if(!s)return;markSide();fixCur();const c
   if(!el){k.remove();return}k.style.left=(c.s/sb*100)+'%';k.style.width=(100/sb)+'%';k.style.top=((n-1-c.si)*24)+'px';el.appendChild(k);
   document.querySelectorAll('.sec').forEach(e=>e.classList.toggle('act',+e.dataset.i===c.i));document.querySelectorAll('.reg').forEach(e=>e.classList.toggle('on',+e.dataset.r===c.i));
   if(scroll){const r=k.getBoundingClientRect(),sr=$('sheet').getBoundingClientRect();if(r.top<sr.top+50||r.bottom>sr.bottom-10)k.scrollIntoView({block:'center',behavior:'auto'})}
-  showHint()}
+  showHint();drawPeers();tellWhere()}
 function showHint(){const s=cur(),h=$('hint');if(!h||!s)return;const c=S.c,x=s.sections[c.i],o=TUNS[s.tun].o[c.si],q=noteAt(),cn=COUNTS[x.sub][c.s%x.sub];
   const pos='Bar '+barNo(c.i,c.b)+' · beat '+(Math.floor(c.s/x.sub)+1)+(cn?' '+cn:'')+' · '+strName(s,o,c.si)+' string';
   const pd=pendAt();h.textContent=pos+(q?' · '+(q.t==='x'?'muted':'fret '+q.f+' = '+nn(o+q.f,flats(s.key,s.mode)))+(q.t&&q.t!=='x'?' · '+TECH[q.t]:'')+(q.nd?' · nudged '+(q.nd>0?'+':'−')+Math.round(Math.abs(q.nd)/.125)+'/32':'')+(q.sus?' · rings '+(+q.sus.toFixed(2))+' beats (drag the end of the line)':''):pd?' · '+(pd==='~'?'sustain':TECH[pd])+': now type the fret':' · type a fret number · Shift+arrows move the playhead')}
@@ -771,6 +831,8 @@ async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(
 /* one media element plays the recording (a video element, since shared recordings are stored as MP4) */
 const au=document.createElement('video');au.preload='auto';au.preservesPitch=true;au.playsInline=true;
 let AC=null,MX=null,TGn=null,CGn=null,voices=[];
+function unlockAudio(){const c=ac();if(c&&c.state!=='running')c.resume().catch(()=>{});if(au.src&&au.paused&&!T.on&&!au._ok){au._ok=1;const m=au.muted;au.muted=true;au.play().then(()=>{if(!T.on)au.pause();au.muted=m},()=>{au.muted=m;au._ok=0})}}
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,unlockAudio,{capture:true,passive:true});
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();MX=AC.createDynamicsCompressor();MX.connect(AC.destination);TGn=AC.createGain();CGn=AC.createGain();TGn.gain.value=T.tv;CGn.gain.value=T.cv;TGn.connect(MX);CGn.connect(MX)}
   if(AC.state==='suspended')AC.resume();return AC}
 const KS=new Map();
@@ -807,7 +869,7 @@ const idb=(()=>{let p;const open=()=>p||(p=new Promise((ok,no)=>{const r=indexed
   return{get:k=>tx('readonly',s=>s.get(k)).catch(()=>null),put:(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>null),del:k=>tx('readwrite',s=>s.delete(k)).catch(()=>null)}})();
 const P={state:'none',url:null,up:false,msg:''};
 const audioReady=()=>P.state==='ready';
-function setAudio(blob,peaks){P.blob=blob||null;if(P.url)URL.revokeObjectURL(P.url);P.url=blob?URL.createObjectURL(blob):null;if(P.url){au.src=P.url;P.state='ready'}else{au.removeAttribute('src');P.state='none'}PK=peaks||null}
+function setAudio(blob,peaks){au._ok=0;P.blob=blob||null;if(P.url)URL.revokeObjectURL(P.url);P.url=blob?URL.createObjectURL(blob):null;if(P.url){au.src=P.url;P.state='ready'}else{au.removeAttribute('src');P.state='none'}PK=peaks||null}
 async function makePeaks(blob){const buf=await ac().decodeAudioData(await blob.arrayBuffer()),r=100,n=Math.ceil(buf.duration*r),d=new Float32Array(n),chs=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)chs.push(buf.getChannelData(c));
   const per=buf.sampleRate/r;let mx=0;for(let k=0;k<n;k++){let m=0;const a=Math.floor(k*per),b=Math.min(buf.length,Math.floor((k+1)*per));for(const ch of chs)for(let j=a;j<b;j+=2){const v=Math.abs(ch[j]);if(v>m)m=v}d[k]=m;if(m>mx)mx=m}
   if(mx>0)for(let k=0;k<n;k++)d[k]=Math.min(1,d[k]/mx*1.05);return{r,d,dur:buf.duration}}
@@ -815,13 +877,22 @@ async function assetBlob(asset,a,prog){if(AS&&AS.fetchBlob)return AS.fetchBlob(a
   const r=await fetch('/_blob/'+asset);if(!r.ok)throw 0;const tot=+r.headers.get('content-length')||a.size||0;let got=0;const parts=[],rd=r.body.getReader();
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;prog&&prog(tot?Math.round(got/tot*100)+'%':(got/1048576).toFixed(1)+' MB')}
   return new Blob(parts,{type:a.type||'audio/mp4'})}
+const UPG=new Set();
+async function upgradeAudio(id,blob,peaks){const s=S.songs[id];if(!s||!s.audio||!s.audio.asset||!AS||S.ro||UPG.has(id)||!/webm/.test(s.audio.type||''))return;UPG.add(id);
+  try{const old=s.audio.asset,r=await shareForm(blob,false),up=await AS.upload(r.blob,{type:r.type}),s2=S.songs[id];
+    if(!s2||!s2.audio||s2.audio.asset!==old){AS.delete(up.id).catch(()=>{});return}
+    s2.audio={...s2.audio,type:r.type,size:r.blob.size,asset:up.id};touch(id);await idb.put(id,{blob:r.blob,name:s2.audio.name,asset:up.id,peaks});
+    if(S.cur===id&&!T.on)setAudio(r.blob,peaks||PK);AS.delete(old).catch(()=>{})}catch(e){}finally{UPG.delete(id)}}
+function oldForm(id,a,blob,pk){if(!/webm/.test(a.type||''))return;if(pk)upgradeAudio(id,blob,pk);
+  else if(!canWebm())toast('This recording was saved in a format this device can’t play. Opening the song once on a computer fixes it for everyone.',null,9000)}
+const canWebm=()=>!!au.canPlayType('audio/webm; codecs="opus"');
 async function loadAudio(){const s=cur();stop();setAudio(null);P.lastAudio=s&&s.audio?JSON.parse(JSON.stringify(s.audio)):null;if(!s||!s.audio){P.state='none';renderLane();renderTP();return}
   const id=s.id,a=s.audio;P.state='loading';P.msg='Loading “'+a.name+'”…';renderLane();
   const hit=await idb.get(id);if(S.cur!==id)return;
-  if(hit&&hit.blob&&hit.name===a.name&&(hit.asset||null)===(a.asset||null)){setAudio(hit.blob,hit.peaks);if(!PK){try{PK=await makePeaks(hit.blob)}catch(e){}}if(S.cur===id){renderLane();renderTP()}return}
+  if(hit&&hit.blob&&hit.name===a.name&&(hit.asset||null)===(a.asset||null)){setAudio(hit.blob,hit.peaks);if(!PK){try{PK=await makePeaks(hit.blob)}catch(e){}}if(S.cur===id){renderLane();renderTP()}oldForm(id,a,hit.blob,PK);return}
   if(a.asset){try{const blob=await assetBlob(a.asset,a,f=>{P.msg='Downloading recording… '+f;if(S.cur===id)$('drop').textContent=P.msg});
       if(S.cur!==id)return;P.msg='Reading waveform…';$('drop').textContent=P.msg;let pk=null;try{pk=await makePeaks(blob)}catch(e){}
-      idb.put(id,{blob,name:a.name,asset:a.asset,peaks:pk});if(S.cur!==id)return;setAudio(blob,pk);renderLane();renderTP();return}catch(e){}}
+      idb.put(id,{blob,name:a.name,asset:a.asset,peaks:pk});if(S.cur!==id)return;setAudio(blob,pk);renderLane();renderTP();oldForm(id,a,blob,pk);return}catch(e){}}
   if(S.cur===id){P.state='missing';renderLane();renderTP()}}
 async function pickAudio(f){const s=cur();if(!s||!f)return;if(S.ro)return toast('Read-only: ask the owner for Contributor access.');
   if(!/^(audio|video)\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|ogg|oga|flac|webm|mp4|m4v|mov|mkv|aif|aiff)$/i.test(f.name))return toast('That doesn’t look like an audio file');
@@ -829,8 +900,9 @@ async function pickAudio(f){const s=cur();if(!s||!f)return;if(S.ro)return toast(
   if(/^video\//.test(f.type)||/\.(m4v|mov|mkv)$/i.test(f.name))return toast('Load an audio file: MP3, M4A, WAV, AAC, FLAC or OGG');
   const isVid=/^video\//.test(f.type)||/\.(mp4|m4v|mov|mkv)$/i.test(f.name),isMp3=/\.mp3$/i.test(f.name)||f.type==='audio/mpeg',isMp4=/\.(m4a|mp4|m4v)$/i.test(f.name)||/mp4|m4a/.test(f.type),isWebm=/\.webm$/i.test(f.name)||/webm/.test(f.type);
   let share=null,stype=null;
-  if(isMp3){try{share=mp3ToMp4(await f.arrayBuffer());stype='video/mp4'}catch(e){share=null}}else if(isMp4){share=new Blob([f],{type:isVid?'video/mp4':'audio/mp4'});stype='video/mp4'}else if(isWebm){share=new Blob([f],{type:isVid?'video/webm':'audio/webm'});stype='video/webm'}
-  if(!share||share.size>32*1048576){try{share=await toWebmOpus(f,m=>{P.msg=m;renderLane()});stype='video/webm'}catch(e){if(share&&share.size>32*1048576)share=null}}
+  if(isMp4&&f.size<=32*1048576){share=new Blob([f],{type:isVid?'video/mp4':'audio/mp4'});stype=SITE?'audio/mp4':'video/mp4'}
+  else{try{const r=await shareForm(f,isMp3,m=>{P.msg=m;renderLane()});share=r.blob;stype=r.type}catch(e){share=null}
+    if(share&&share.size>32*1048576)share=null}
   let use=share||f,pk=null;
   try{pk=await makePeaks(use)}catch(e){if(share){share=null;use=f;try{pk=await makePeaks(f)}catch(e2){}}}
   if(!pk){P.state=s.audio?'missing':'none';renderLane();return toast('Couldn’t read that audio file')}
@@ -875,39 +947,12 @@ function mp3ToMp4(ab){const u=new Uint8Array(ab);let i=0;
   const parts=[ftyp,moov(off),new Uint8Array(u32(tot+8)),enc.encode('mdat')];for(const[a,l]of fr)parts.push(u.subarray(a,a+l));
   return new Blob(parts,{type:'audio/mp4'})}
 
-/* ---------- recordings that can't be shared as they are (WAV, FLAC, AIFF, OGG, AAC, big files) are re-encoded in the browser to Opus in a WebM file ---------- */
-async function toWebmOpus(file,prog){if(typeof AudioEncoder==='undefined')throw new Error('no encoder');
-  const src=await ac().decodeAudioData(await file.arrayBuffer()),ch=Math.min(2,src.numberOfChannels),SR=48000,len=Math.ceil(src.duration*SR);
-  const cfg={codec:'opus',sampleRate:SR,numberOfChannels:ch,bitrate:ch>1?128000:96000};if(!(await AudioEncoder.isConfigSupported(cfg)).supported)throw new Error('opus unsupported');
-  prog&&prog('Converting the recording so it can be shared…');
-  const off=new OfflineAudioContext(ch,len,SR),n=off.createBufferSource();n.buffer=src;n.connect(off.destination);n.start();const buf=await off.startRendering();
-  const chunks=[];let head=null,err=null;const enc=new AudioEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);chunks.push({t:c.timestamp,d});if(m&&m.decoderConfig&&m.decoderConfig.description&&!head)head=new Uint8Array(m.decoderConfig.description.buffer?m.decoderConfig.description.buffer:m.decoderConfig.description)},error:e=>{err=e}});
-  enc.configure(cfg);const F=4800,pl=[];for(let c=0;c<ch;c++)pl.push(buf.getChannelData(c));
-  for(let a=0;a<len&&!err;a+=F){const nf=Math.min(F,len-a),data=new Float32Array(nf*ch);for(let c=0;c<ch;c++)data.set(pl[c].subarray(a,a+nf),c*nf);
-    enc.encode(new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:nf,numberOfChannels:ch,timestamp:Math.round(a/SR*1e6),data}));if(enc.encodeQueueSize>40)await new Promise(r=>setTimeout(r,0))}
-  await enc.flush();enc.close();if(err)throw err;if(!chunks.length)throw new Error('nothing encoded');
-  if(!head||head.length<19||String.fromCharCode(...head.subarray(0,8))!=='OpusHead'){head=new Uint8Array(19);head.set([79,112,117,115,72,101,97,100,1,ch,56,1,0x80,0xbb,0,0,0,0,0])}
-  const preskip=head[10]|head[11]<<8;return webmOpus(chunks,ch,head,buf.duration,preskip)}
-function webmOpus(chunks,ch,head,dur,preskip){const enc=new TextEncoder();
-  const vint=n=>{for(let l=1;l<=8;l++)if(n<2**(7*l)-1){const b=new Uint8Array(l);let v=n;for(let k=l-1;k>=0;k--){b[k]=v&255;v=Math.floor(v/256)}b[0]|=1<<(8-l);return b}};
-  const id=h=>{const b=[];while(h>0){b.unshift(h&255);h=Math.floor(h/256)}return new Uint8Array(b)};
-  const cat=a=>{let L=0;for(const x of a)L+=x.length;const o=new Uint8Array(L);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
-  const el=(h,...body)=>{const d=cat(body.map(x=>x instanceof Uint8Array?x:typeof x==='string'?enc.encode(x):x));return cat([id(h),vint(d.length),d])};
-  const uint=v=>{const b=[];do{b.unshift(v&255);v=Math.floor(v/256)}while(v>0);return new Uint8Array(b)};
-  const f64=v=>{const b=new Uint8Array(8);new DataView(b.buffer).setFloat64(0,v);return b};
-  const ebml=el(0x1A45DFA3,el(0x4286,uint(1)),el(0x42F7,uint(1)),el(0x42F2,uint(4)),el(0x42F3,uint(8)),el(0x4282,'webm'),el(0x4287,uint(4)),el(0x4285,uint(2)));
-  const info=el(0x1549A966,el(0x2AD7B1,uint(1000000)),el(0x4D80,'Tab Room'),el(0x5741,'Tab Room'),el(0x4489,f64(dur*1000)));
-  const tracks=el(0x1654AE6B,el(0xAE,el(0xD7,uint(1)),el(0x73C5,uint(1)),el(0x83,uint(2)),el(0x86,'A_OPUS'),el(0x63A2,head),el(0x56AA,uint(Math.round(preskip/48000*1e9))),el(0x56BB,uint(80000000)),el(0xE1,el(0xB5,f64(48000)),el(0x9F,uint(ch)))));
-  const clusters=[];let k=0;while(k<chunks.length){const t0=Math.floor(chunks[k].t/1000),blocks=[];
-    while(k<chunks.length&&Math.floor(chunks[k].t/1000)-t0<30000){const rel=Math.floor(chunks[k].t/1000)-t0,hd=new Uint8Array(4);hd[0]=0x81;hd[1]=(rel>>8)&255;hd[2]=rel&255;hd[3]=0x80;blocks.push(el(0xA3,hd,chunks[k].d));k++}
-    clusters.push(el(0x1F43B675,el(0xE7,uint(t0)),...blocks))}
-  return new Blob([ebml,el(0x18538067,info,tracks,...clusters)],{type:'audio/webm'})}
 /* ---------- band files: one .html with the app, the songs and their recordings, that opens in any browser without an account ---------- */
 let DL=null;
 const blob64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 async function songAudio(s){const a=s.audio;if(!a)return null;const hit=await idb.get(s.id);let b=hit&&hit.blob&&hit.name===a.name?hit.blob:null;
   if(!b&&a.asset){try{b=await assetBlob(a.asset,a)}catch(e){}}if(!b)return null;
-  const small=/webm|mp4|mpeg|m4a/.test(b.type||a.type||'')&&b.size<=24*1048576;if(!small){try{b=await toWebmOpus(b)}catch(e){if(b.size>24*1048576)return null}}
+  const ok=/mp4|mpeg|m4a/.test(b.type||a.type||'')&&b.size<=24*1048576;if(!ok){try{b=await toMp3(b)}catch(e){if(b.size>24*1048576)return null}}
   return{name:a.name,type:b.type||a.type||'audio/mp4',b64:await blob64(b)}}
 async function bandFile(ids,prog){const pack={v:1,made:Date.now(),songs:[],audio:{}};
   for(const id of ids){const s=S.songs[id];if(!s)continue;prog&&prog('Packing “'+s.title+'”…');const d=toDoc(s);d.id=id;if(d.audio)d.audio={...d.audio,asset:null};pack.songs.push(d);
@@ -939,12 +984,29 @@ async function openBandFile(f){const txt=await f.text(),doc=new DOMParser().pars
   for(const id of Object.keys(S.songs))if(!before.has(id))touch(id);renderLib();
   for(const{id,file}of attach){go(id);await pickAudio(file)}
   const first=[...Object.keys(S.songs)].find(id=>!before.has(id));if(first&&S.cur!==first)go(first);toast('Added '+n+' song'+(n===1?'':'s')+' from the band file')}
+/* ---------- shared recordings are MP3, which every phone and browser plays; encoded in a background worker ---------- */
+const LAME_URL=SITE?new URL('vendor/lame.min.js',location.href).href:'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+const MP3_PAD=1105;/* the encoder's start delay in samples: trimmed from the input so the MP3 lines up with the original */
+async function toMp3(src,prog){const buf0=await ac().decodeAudioData(await src.arrayBuffer()),ch=Math.min(2,buf0.numberOfChannels),SR=44100,len=Math.ceil(buf0.duration*SR);
+  prog&&prog('Preparing the recording for the band…');
+  const off=new OfflineAudioContext(ch,len+MP3_PAD,SR),n=off.createBufferSource();n.buffer=buf0;n.connect(off.destination);n.start(0);const buf=await off.startRendering();
+  const L=buf.getChannelData(0).slice(MP3_PAD),R=ch>1?buf.getChannelData(1).slice(MP3_PAD):null;
+  const code=`self.onmessage=e=>{const d=e.data;try{importScripts(d.lib);const enc=new lamejs.Mp3Encoder(d.ch,d.sr,d.kbps),B=1152*16,out=[],cv=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const v=Math.max(-1,Math.min(1,a[i]));o[i]=v<0?v*32768:v*32767}return o};
+    for(let i=0;i<d.L.length;i+=B){const l=cv(d.L.subarray(i,i+B)),b=d.R?enc.encodeBuffer(l,cv(d.R.subarray(i,i+B))):enc.encodeBuffer(l);if(b.length)out.push(new Uint8Array(b));if((i/B)%40===0)postMessage({p:i/d.L.length})}
+    const f=enc.flush();if(f.length)out.push(new Uint8Array(f));postMessage({out})}catch(x){postMessage({err:String(x&&x.message||x)})}}`;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})),w=new Worker(url);
+  try{return await new Promise((ok,no)=>{w.onmessage=e=>{const d=e.data;if(d.err)no(new Error(d.err));else if(d.out)ok(new Blob(d.out,{type:'audio/mpeg'}));else prog&&prog('Preparing the recording for the band… '+Math.round(d.p*100)+'%')};w.onerror=e=>no(new Error(e.message||'worker failed'));
+    w.postMessage({lib:LAME_URL,ch,sr:SR,kbps:ch>1?160:112,L,R},R?[L.buffer,R.buffer]:[L.buffer])})}finally{w.terminate();URL.revokeObjectURL(url)}}
+/* the form a recording is stored in: plain MP3 on the band site; MP3 inside MP4 in Claude, which stores only video types */
+async function shareForm(f,isMp3,prog){let mp3=isMp3?f:await toMp3(f,prog);
+  if(SITE)return{blob:new Blob([mp3],{type:'audio/mpeg'}),type:'audio/mpeg'};
+  return{blob:mp3ToMp4(await mp3.arrayBuffer()),type:'video/mp4'}}
 /* ---------- transport ---------- */
 const VOL=(()=>{try{const v=JSON.parse(lsGet('tabroom.vol'));return Array.isArray(v)&&v.length===3&&v.every(n=>n>=0&&n<=1)?v:null}catch(e){return null}})()||[1,.7,.8];
 const T={cv:VOL[2],tone:lsGet('tabroom.tone')||'fing',zoom:+(lsGet('tabroom.zoom')||1)||1,on:false,pos:0,p0:0,a0:0,rate:1,loop:null,keys:new Set(),met:false,tab:true,cin:false,tv:VOL[1],rv:VOL[0],tm:null,sync:0,startT:null,follow:true,rests:lsGet('tabroom.rests')!=='0',vhide:false,vw:[280,380,520,700].includes(+lsGet('tabroom.vw'))?+lsGet('tabroom.vw'):380};
 function tnow(){return T.on&&AC?T.p0+(AC.currentTime-T.a0)*T.rate:T.pos}
 function spbAt(t){const s=cur(),q=locate(t);return q?q.r.spb:60/BP(s)}
-function play(from,noCount){const s=cur();if(!s||!ac())return;halt();let p=from??T.pos;if(T.loop&&(p<T.loop.a-.01||p>=T.loop.b))p=T.loop.a;
+function play(from,noCount){const s=cur();if(!s||!ac())return;if(AC.state!=='running')AC.resume().catch(()=>{});halt();let p=from??T.pos;if(T.loop&&(p<T.loop.a-.01||p>=T.loop.b))p=T.loop.a;
   const spb=spbAt(Math.max(p,s.offset)),lead=T.cin&&!noCount?BT(s)*spb:0,start=AC.currentTime+.08;
   T.p0=p-lead;T.a0=start;T.on=true;T.keys.clear();T.sync=AC.currentTime+.6;
   if(lead)for(let k=0;k<BT(s);k++)click(start+k*spb/T.rate,k===0);
@@ -1036,6 +1098,42 @@ function startCal(){if(!ac())return;stop();const t0=AC.currentTime+.6,iv=.6;X.ca
 function calTap(ts){const a=AC.currentTime-Math.max(0,(performance.now()-ts)/1000);X.cal.taps.push(a);const p=$('pad');if(p)p.querySelector('big').textContent=Math.min(8,X.cal.taps.length)+' / 8'}
 function endCal(){const C=X.cal;if(!C)return;X.cal=null;const d=C.taps.map(t=>{let b=1e9;for(const c of C.clicks)if(Math.abs(t-c)<Math.abs(b))b=t-c;return b}).filter(v=>Math.abs(v)<.3).sort((a,b)=>a-b);
   if(d.length<5){toast('Not enough taps to calibrate. Try again.');return renderTest()}X.lat=Math.round(d[Math.floor(d.length/2)]*1000);lsSet('tabroom.lat',X.lat);toast('Delay set to '+X.lat+' ms on this device');renderTest()}
+/* ---------- simultaneous edits: a save merges with what's already saved, note by note, instead of replacing the song ---------- */
+const BASE={};
+const canon=v=>v===undefined?'u':v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+const same=(a,b)=>canon(a)===canon(b);
+/* a merged version replaces the song's contents in place, so code holding the song keeps working on the live copy */
+function adopt(id,doc){const o=S.songs[id],n=norm(doc,id);if(!o){S.songs[id]=n;return n}for(const k of Object.keys(o))delete o[k];Object.assign(o,n);return o}
+const nKey=n=>n.b+'|'+n.s+'|'+n.str;
+function mergeNotes(b,m,t){const B=new Map((b||[]).map(n=>[nKey(n),n])),M=new Map((m||[]).map(n=>[nKey(n),n])),T=new Map((t||[]).map(n=>[nKey(n),n])),out=[];
+  for(const k of new Set([...M.keys(),...T.keys(),...B.keys()])){const v=same(M.get(k),B.get(k))?T.get(k):M.get(k);if(v)out.push(v)}
+  return out.sort((x,y)=>x.b-y.b||x.s-y.s||x.str-y.str)}
+function mergeSec(b,m,t){const o={...t};for(const k of new Set([...Object.keys(m),...Object.keys(b)]))if(k!=='notes'&&!same(m[k],b[k]))o[k]=m[k];
+  for(const k of Object.keys(o))if(o[k]===undefined)delete o[k];o.notes=mergeNotes(b.notes,m.notes,t.notes);return o}
+function merge3(b,m,t){if(!b)return m;if(!t)return m;const o={...t};
+  for(const k of new Set([...Object.keys(m),...Object.keys(b)]))if(k!=='sections'&&k!=='by'&&!same(m[k],b[k]))o[k]=m[k];
+  for(const k of Object.keys(o))if(o[k]===undefined)delete o[k];
+  const id=x=>x.id,bS=new Map((b.sections||[]).map(x=>[id(x),x])),mS=new Map((m.sections||[]).map(x=>[id(x),x])),tS=new Map((t.sections||[]).map(x=>[id(x),x]));
+  let order=same((m.sections||[]).map(id),(b.sections||[]).map(id))?(t.sections||[]).map(id):(m.sections||[]).map(id);
+  (t.sections||[]).forEach((x,i)=>{if(!bS.has(x.id)&&!order.includes(x.id)){const prev=i?t.sections[i-1].id:null,at=prev?order.indexOf(prev)+1:0;order.splice(at,0,x.id)}});
+  o.sections=order.filter(k=>!(bS.has(k)&&(!mS.has(k)||!tS.has(k)))).map(k=>{const bx=bS.get(k),mx=mS.get(k),tx=tS.get(k);if(!bx)return mx||tx;return mergeSec(bx,mx,tx)}).filter(Boolean);
+  if(!o.sections.length)o.sections=m.sections;o.updated=Math.max(m.updated||0,t.updated||0);return o}
+const noBy=d=>{if(!d)return d;const{by,...r}=d;return r};
+/* ---------- who is here (band site only): name tags in each person's colour, their cursors, and their edits lighting up ---------- */
+const PR=SITE&&SITE.presence;let PEERS={};
+function renderWho(){const w=$('who');if(!w)return;if(!PR){w.hidden=true;return}w.hidden=false;const me=PR.me()||{name:'?',color:'#888'},s=cur();
+  const ps=Object.entries(PEERS).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+  w.innerHTML=`<button class="who me" style="--c:${esc(me.color)}" title="You: change your name or colour" data-who="me">${esc(me.name)}</button>`+ps.map(([k,p])=>{const here=s&&p.song===S.cur,where=here?'here':(S.songs[p.song]?.title||'another song');
+    return`<button class="who${here?'':' away'}" style="--c:${esc(p.color)}" data-who="${esc(k)}" title="${esc(p.name)}: ${esc(here?'on this song':'on '+where)}">${esc(p.name)}</button>`}).join('')}
+function drawPeers(){document.querySelectorAll('.pcur').forEach(e=>e.remove());const s=cur();if(!PR||!s)return;const n=TUNS[s.tun].o.length;
+  for(const[k,p]of Object.entries(PEERS)){if(p.song!==S.cur||p.sec==null)continue;const i=s.sections.findIndex(x=>x.id===p.sec);if(i<0)continue;const x=s.sections[i],G=geo(s,x);if(p.b>=x.bars)continue;
+    const el=stfOf(i,p.b);if(!el)continue;const sb=G.ns[p.b],d=document.createElement('div');d.className='pcur';d.style.setProperty('--c',p.color);
+    d.style.left=(Math.min(p.s,sb-1)/sb*100)+'%';d.style.width=(100/sb)+'%';d.style.top=((n-1-clamp(p.si,0,n-1))*24)+'px';d.dataset.name=p.name;el.appendChild(d)}}
+let presT=0;function tellWhere(){if(!PR)return;const s=cur();if(!s){PR.set({song:null});return}const x=s.sections[S.c.i];PR.set({song:S.cur,sec:x?x.id:null,b:S.c.b,s:S.c.s,si:S.c.si})}
+function flashEdits(o,n,by){const p=PEERS[by];if(!p||!o||!n)return;const s=cur();if(!s)return;
+  n.sections.forEach((x,i)=>{const ox=o.sections.find(y=>y.id===x.id),om=new Map((ox?ox.notes:[]).map(q=>[nKey(q),q]));
+    for(const q of x.notes){if(same(om.get(nKey(q)),q))continue;const el=stfOf(i,q.b)?.querySelector(`b.n[data-k="${q.s}|${q.str}"]`);if(el){el.style.setProperty('--c',p.color);el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');el.title='Edited by '+p.name}}})}
+if(PR){PR.onPeers(v=>{PEERS=v;renderWho();drawPeers()});addEventListener('tabroom-me',()=>{renderWho();tellWhere()})}
 let scDoc=null;
 async function saveScores(){lsSet('tabroom.scores',JSON.stringify(SC));if(scDoc){try{await scDoc.set({scores:JSON.parse(JSON.stringify(SC))})}catch(e){}}}
 
@@ -1065,10 +1163,10 @@ async function init(){
   try{const u=await window.claude.use('user');UID=u?await u.id():null;if(UID){scDoc=db.collection('data/users/'+UID).doc('scores');scDoc.get().then(sn=>{if(sn.exists&&sn.data().scores){SC={...SC,...sn.data().scores};if(X.open&&!X.on)renderTest()}}).catch(()=>{})}}catch(e){}
   S.mode='db';col=db.collection('songs');let first=true;const lt=setTimeout(()=>st('Can’t reach the song library yet…'),10000);
   col.onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(lt);if(!dirty.size&&!busy.size)st('Saved for the band')}
-    const seen=new Set();let curCh=false;for(const d of snap.docs){seen.add(d.id);if(dirty.has(d.id)||busy.has(d.id))continue;const n=norm(d.data(),d.id),o=S.songs[d.id];if(o&&JSON.stringify(toDoc(o))===JSON.stringify(toDoc(n)))continue;S.songs[d.id]=n;if(d.id===S.cur)curCh=true}
+    const seen=new Set();let curCh=false,fl=null;for(const d of snap.docs){seen.add(d.id);if(dirty.has(d.id)||busy.has(d.id))continue;const raw=d.data(),n=norm(raw,d.id),o=S.songs[d.id];BASE[d.id]=toDoc(n);if(o&&same(toDoc(o),toDoc(n)))continue;const was=o?norm(toDoc(o),d.id):null;adopt(d.id,raw);if(d.id===S.cur){curCh=true;if(was&&raw.by&&raw.by!==UID)fl=[was,S.songs[d.id],raw.by]}}
     for(const id of Object.keys(S.songs))if(!seen.has(id)&&!dirty.has(id)&&!busy.has(id)){delete S.songs[id];if(id===S.cur)curCh=true}
     if(first){first=false;return boot()}renderLib();
-    if(curCh){if(!cur()){S.cur=sorted()[0]?.id||null;return go(S.cur)}const a=JSON.stringify(cur().audio);chg();refreshLoop();if(!DR&&!document.querySelector('#ren,#chi')){renderTop();renderSheet();renderLane()}if(a!==JSON.stringify(P.lastAudio??null))loadAudio()}},
+    if(curCh){if(!cur()){S.cur=sorted()[0]?.id||null;return go(S.cur)}const a=JSON.stringify(cur().audio);chg();refreshLoop();if(!DR&&!document.querySelector('#ren,#chi')){renderTop();renderSheet();renderLane()}if(a!==JSON.stringify(P.lastAudio??null))loadAudio();if(fl)flashEdits(...fl)}},
   e=>{clearTimeout(lt);st('Library offline: showing what loaded');if(first){first=false;boot()}})}
 
 /* ---------- events ---------- */
@@ -1113,7 +1211,8 @@ $('pop').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!
   if(a==='dopaste'){const x=s?.sections[i],g=s&&textToSec($('p-pt')?.value||'',s);if(!x)return;if(!g)return toast('No tab found. Each string needs its own line, like G|--5--|');closePop();edit(()=>Object.assign(x,g),'all');toast('Imported '+g.notes.length+' notes');return}
   if(a==='backup'){closePop();return copyText(JSON.stringify(sorted().map(toDoc)),'Backup of '+Object.keys(S.songs).length+' songs copied. Paste it somewhere safe.')}
   if(!s)return;
-  if(a==='copyinv'){const i=$('p-inv');i.select();navigator.clipboard.writeText(i.value).then(()=>toast('Invite link copied'),()=>toast('Press Ctrl+C to copy the link'));return}
+  if(a==='copyinv'){const i=$('p-inv');i.select();navigator.clipboard.writeText(i.value).then(()=>toast('Band code copied'),()=>toast('Press Ctrl+C to copy the code'));return}
+  if(a==='mkcode'){const m=$('p-mig');document.querySelectorAll('#pop button').forEach(b=>b.disabled=true);SITE.migrate(t=>{if(m)m.textContent=t}).then(c=>{if(m)m.textContent='Band code: '+c+'. Opening it…';setTimeout(()=>location.href=SITE.site,1800)},()=>{if(m)m.textContent='Couldn’t copy the band. Try again.';document.querySelectorAll('#pop button').forEach(b=>b.disabled=false)});return}
   if(a==='bfsong'||a==='bfall')return saveBand(a==='bfall'?'all':'one');
   if(a==='copysong'){closePop();return copyText(songText(s),'Song copied as text tab')}
   if(a==='tr1'||a==='tr-1'){const n=a==='tr1'?1:-1;edit(()=>{if(s.key!=null)s.key=md(s.key+n);const op=TUNS[s.tun].o;s.sections.forEach(x=>{x.notes=x.notes.filter(q=>{let f=q.f+n;if(q.t==='x')return true;if(f<0){const lo=op[op.indexOf(q.str)-1];if(lo==null)return false;f=q.str+f-lo;if(x.notes.some(w=>w!==q&&w.b===q.b&&w.s===q.s&&w.str===lo))return false;q.str=lo}if(f>24)return false;q.f=f;return true});x.ch=x.ch.map(c=>c.replace(/^([A-G][#b]?)/,r=>{const p=SH.indexOf(r)>=0?SH.indexOf(r):FL.indexOf(r);return p<0?r:nn(p+n,flats(s.key,s.mode))}))})},'all');toast('Moved everything '+(n>0?'up':'down')+' a half step, '+(s.key==null?'':'now '+keyName(s)));return songPop($('ttl'))}
@@ -1178,7 +1277,22 @@ wv.addEventListener('wheel',e=>{if(!cur())return;e.preventDefault();const W=wv.c
   if(e.ctrlKey||e.metaKey)zoom(Math.exp(e.deltaY*.01),laneT(e.clientX-r.left,W));else{const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/W*(V.t1-V.t0);V.t0+=d;V.t1+=d;V.auto=false;renderLane()}},{passive:false});
 
 /* sheet interactions */
+$('who').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(!b||!PR)return;const k=b.dataset.who;if(k==='me')return PR.editMe();const p=PEERS[k];if(!p)return;
+  if(p.song&&S.songs[p.song]&&p.song!==S.cur)go(p.song);const s=cur(),i=s?s.sections.findIndex(x=>x.id===p.sec):-1;if(i>=0){S.c={i,b:Math.min(p.b,s.sections[i].bars-1),s:p.s,si:p.si};placeCur(true)}});
 const sh=$('sheet');
+/* ---------- fret pad for touch screens: the same keys the keyboard uses ---------- */
+const PADK=[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['↑','ArrowUp','k'],['⌫','Backspace','k'],['Hide','hide','k'],
+  ['6','6'],['7','7'],['8','8'],['9','9'],['0','0'],['↓','ArrowDown','k'],['←','ArrowLeft','k'],['→','ArrowRight','k'],
+  ['x','x','k'],['h','h','k'],['p','p','k'],['/','/','k'],['~','~','k'],['Del','Delete','k'],['Undo','undo','k'],['Play','play','k']];
+$('fpad').innerHTML=PADK.map(([l,k,c])=>`<button type="button" data-k="${k}"${c?' class="k"':''}>${l}</button>`).join('');
+const coarse=matchMedia('(pointer:coarse)');
+function padOn(v){document.body.classList.toggle('padon',v&&coarse.matches&&!!cur())}
+$('fpad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const k=b.dataset.k;
+  if(k==='hide')return padOn(false);if(k==='undo')return undo(false);
+  if(k==='play')return T.on?stop():play();
+  sh.focus({preventScroll:true});sh.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))});
+sh.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&e.target.closest('.stf'))padOn(true)});
+
 let SD=null,SG=null;
 let SU=null;
 sh.addEventListener('pointermove',e=>{if(SU){const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('.stf');if(!f)return;const s=cur(),i2=+f.dataset.i,b2=+f.dataset.b,x2=s.sections[i2],G2=geo(s,x2),r=f.getBoundingClientRect(),L=TL();
@@ -1192,7 +1306,7 @@ sh.addEventListener('pointerup',e=>{if(SU){const s=cur();SU=null;sh.classList.re
 sh.addEventListener('pointerdown',e=>{if(e.target.classList.contains('sush')&&!e.button){e.preventDefault();if(S.ro)return toast('Read-only: ask the owner for Contributor access to edit.');const h=e.target,s=cur(),i=+h.dataset.si,x=s.sections[i],q=x&&x.notes.find(n=>n.b===+h.dataset.b&&n.s===+h.dataset.s&&n.str===+h.dataset.str);if(!q)return;pushUndo();SU={i,q};sh.classList.add('dragsus');sh.setPointerCapture(e.pointerId);return}
   if(e.target.id==='ph'&&!e.button){e.preventDefault();SD={was:T.on};if(T.on){T.on=false;halt()}e.target.classList.add('drag');sh.setPointerCapture(e.pointerId);return}if(e.target.closest('.selbar'))return;const f=e.target.closest('.stf');if(!f||e.button)return;const s=cur(),{i,b,st,si,sb}=cellAt(f,e.clientX,e.clientY),x=s.sections[i];
   const p=geo(s,x).st[b]+st;if(e.shiftKey&&S.c.i===i){const c=S.c,a0=absP(s,c);S.anc={i,p:a0,si:c.si};selRect(i,a0,c.si,p,si);e.preventDefault();sh.focus({preventScroll:true});return}
-  S.sel=null;markSel();S.c={i,b,s:st,si};SG={i,p,si,x:e.clientX,y:e.clientY,moved:false};S.anc={i,p,si};sh.setPointerCapture(e.pointerId);S.buf='';placeCur();const q=noteAt();if(q)audition(q.str+q.f,q.t==='x');
+  S.sel=null;markSel();S.c={i,b,s:st,si};S.anc={i,p,si};if(e.pointerType==='mouse'){SG={i,p,si,x:e.clientX,y:e.clientY,moved:false};sh.setPointerCapture(e.pointerId)}S.buf='';placeCur();const q=noteAt();if(q)audition(q.str+q.f,q.t==='x');
   if(e.altKey){const t=TL()[i].t0+(p/x.sub)*TL()[i].spb;seek(t)}
   setTimeout(()=>sh.focus({preventScroll:true}),0)});
 sh.addEventListener('click',e=>{const s=cur(),sa=e.target.closest('[data-sa]');if(sa){const k=sa.dataset.sa;if(k==='ann')return addAnn();if(k==='copy')return copyBars();if(k==='cut')return copyBars(true);if(k==='del'){delNote();S.sel=null;return markSel()}}

@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "presence": {
+      "$band": {
+        ".read": "auth != null && $band.length >= 20 && $band.length <= 40",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $band.length >= 20 && $band.length <= 40",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('color').isString() && newData.child('color').val().length <= 9"
+        }
+      }
+    }
+  }
+}
