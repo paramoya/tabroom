@@ -272,10 +272,10 @@ body.studio #side{grid-area:side;display:flex;flex-direction:column;margin:6px 6
 b.n.flash{animation:flash 2.6s ease-out}
 @keyframes flash{0%,55%{box-shadow:0 0 0 2px var(--c),0 0 12px var(--c);background:color-mix(in srgb,var(--c) 35%,var(--paper))}100%{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){b.n.flash{animation:none;box-shadow:0 0 0 2px var(--c)}}
-@media(max-width:760px){#who{max-width:none;flex:0 1 auto}#who .who{padding:0 7px;font-size:11px}#who .who:not(.me){max-width:76px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){#who{max-width:none;flex:0 1 auto}#who .who{padding:0 7px;font-size:11px}#who .who:not(.me){max-width:76px;overflow:hidden;text-overflow:ellipsis}}
 /* ---------- phones: one column, the recording on top, the tab filling the screen, transport at the bottom ---------- */
 #fpad{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){
   html,body{height:100%;height:100dvh}
   body{display:block}
   #keys,body.studio #side,#chips,#lookb,#keysb,#st{display:none!important}
@@ -300,6 +300,28 @@ b.n.flash{animation:flash 2.6s ease-out}
   .drawer{width:100%!important;max-width:none}
   #toast{left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));transform:none;max-width:none}
 }
+/* phones: section controls move to the Sections menu; the timeline is for looking and tapping */
+.ph{display:none}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){
+  .ph{display:inline-flex;align-items:center;justify-content:center}
+  .sec .sbt,.ltools [data-la="addsec"],.ltools [data-la="split"],.ltools [data-la="z-"],.ltools [data-la="zf"],.ltools [data-la="z+"]{display:none!important}
+  .wv [data-h]{pointer-events:none}
+  .secl{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
+  .secr{display:flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
+  .secr.on{border-color:var(--sel)}
+  .secr .sw{width:12px;height:30px;border-radius:3px;flex:none}
+  .secr .secn{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .secr .secn small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+  .secr .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;flex:none}
+  .secr .stp button{width:38px;height:38px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer}
+  .secr .stp span{min-width:26px;text-align:center;font:600 15px 'JetBrains Mono',monospace}
+}
+@media(pointer:coarse) and (max-height:500px){
+  .wv,body.studio .wv{height:56px}
+  html body.padon #fpad{grid-template-columns:repeat(12,minmax(0,1fr))}
+  html #fpad button{height:34px}
+  .top,body.studio .top{padding-top:4px;padding-bottom:4px}
+}
 /* the fret pad: on touch screens, tap a spot in the tab, then a fret */
 @media(pointer:coarse){
   body.padon #fpad{grid-area:fpad;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:6px;background:var(--bg);border-top:1px solid var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -307,7 +329,7 @@ b.n.flash{animation:flash 2.6s ease-out}
   #fpad button.k{font:500 14px 'Instrument Sans',system-ui,sans-serif;color:var(--mut)}
   #fpad button:active{background:var(--sel);color:#fff}
 }
-@media(pointer:coarse) and (min-width:761px){
+@media(pointer:coarse) and (min-width:761px) and (min-height:501px){
   body.padon:not(.studio) #app{grid-template-rows:auto auto minmax(0,1fr) auto auto}
   body.padon.studio #app{grid-template-rows:auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "tools tools" "wave side" "sheet side" "fpad fpad" "tp tp"}
 }
@@ -541,9 +563,25 @@ function scrubTo(t){T.pos=t;placeLanePH(t);placePH(t);updClock(t)}
 function placeLanePH(t){const W=$('wv').clientWidth,x=laneX(t??tnow(),W),e=$('lph');e.style.left=(x-1)+'px';e.style.display=x<0||x>W?'none':''}
 function renderTools(){const s=cur(),el=$('ltools');if(!s){el.innerHTML='';return}const a=s.audio;
   el.innerHTML=`<div class="g"><button class="btn sm" data-la="load">${a?'Replace audio':'Load audio'}</button>${a?`<span class="an" title="${esc(a.name)} · ${P.up?'sharing…':a.asset?'shared with the band':'on this device only'}">${esc(a.name)}</span>`:''}</div>
-  <div class="g"><button class="btn sm" data-la="sync" title="Tempo and where bar 1 starts, to line the tab up with the recording">Sync…</button><button class="btn sm" data-la="addsec" title="Add a section at the end">+ Section</button><button class="btn sm" data-la="split" title="Start a new section at the bar nearest the playhead (Ctrl+E)">Split</button></div>
+  <div class="g"><button class="btn sm ph" data-la="secs">Sections</button><button class="btn sm" data-la="sync" title="Tempo and where bar 1 starts, to line the tab up with the recording">Sync…</button><button class="btn sm" data-la="addsec" title="Add a section at the end">+ Section</button><button class="btn sm" data-la="split" title="Start a new section at the bar nearest the playhead (Ctrl+E)">Split</button></div>
   <span class="sp"></span><div class="g"><button class="btn sm" data-la="z-" aria-label="Zoom out">−</button><button class="btn sm" data-la="zf">Fit</button><button class="btn sm" data-la="z+" aria-label="Zoom in">+</button></div>`;if(popKind==='sync')syncPop()}
 let popKind=null;
+/* ---------- phones: the sections live in their own menu (Sections in the toolbar) ---------- */
+function secsPop(anchor){const s=cur();if(!s)return;const L=TL();
+  openPop(anchor,`<h3>Sections</h3><div class="secl">${s.sections.map((x,i)=>`<div class="secr${i===S.c.i?' on':''}" data-si="${i}"><span class="sw" style="background:${colOf(x)}"></span>
+    <button class="secn" data-sx="go">${esc(x.name)}<small>${L[i]?fmt(L[i].t0,0):''}</small></button>
+    <span class="stp"><button data-sx="b-" aria-label="Remove a bar from ${esc(x.name)}">−</button><span>${x.bars}</span><button data-sx="b+" aria-label="Add a bar to ${esc(x.name)}">+</button></span>
+    <button class="btn sm${T.loop&&T.loop.i===i?' pri':''}" data-sx="loop">Loop</button><button class="btn sm" data-sx="more" aria-label="More for ${esc(x.name)}">⋯</button></div>`).join('')}</div>
+    <div class="row"><button class="btn sm pri" data-sx="add">+ New section</button><button class="btn sm" data-sx="split">Split at playhead</button></div>`,420);popKind='secs'}
+$('pop').addEventListener('click',e=>{if(popKind!=='secs')return;const b=e.target.closest('[data-sx]');if(!b)return;const s=cur();if(!s)return;const k=b.dataset.sx,r=b.closest('[data-si]'),i=r?+r.dataset.si:-1,x=s.sections[i];
+  if(k==='add'){closePop();return addSection()}if(k==='split'){closePop();const sp=document.querySelector('[data-la=split]');return sp&&ltClick({target:sp})}
+  if(!x)return;
+  if(k==='go'){closePop();S.c={i,b:0,s:0,si:S.c.si};S.sel=null;markSel();placeCur(true);seek(TL()[i].t0);return}
+  if(k==='b-'||k==='b+'){edit(()=>setBars(i,x.bars+(k==='b+'?1:-1)),'all');refreshLoop();return secsPop(anchor0())}
+  if(k==='loop'){setLoop(i);return secsPop(anchor0())}
+  if(k==='more'){return secPop(b,i)}});
+const anchor0=()=>document.querySelector('[data-la=secs]')||$('ltools');
+
 function syncPop(anchor){const s=cur();if(!s)return;const dur=PK?PK.dur:0,html=`<h3>Sync with the recording</h3>
   <label for="l-bpm">Tempo (bpm)</label><div class="row"><input id="l-bpm" type="number" step="0.1" min="20" max="400" value="${s.bpm?+s.bpm.toFixed(2):''}" placeholder="—"><button class="btn sm" data-la="b-" aria-label="Slower">−</button><button class="btn sm" data-la="b+" aria-label="Faster">+</button><button class="btn sm" data-la="tap" title="Tap along (or press T)">Tap</button></div>
   <label for="l-off">Bar 1 starts at (seconds)</label><div class="row"><input id="l-off" type="number" step="0.01" value="${s.offset.toFixed(3)}"><button class="btn sm" data-la="o-" title="10 ms earlier (Alt: 1 ms)">◂</button><button class="btn sm" data-la="o+" title="10 ms later (Alt: 1 ms)">▸</button><button class="btn sm" data-la="ohere">Set to playhead</button></div>
@@ -1237,6 +1275,7 @@ $('pop').addEventListener('keydown',e=>{if(e.target.id==='p-ch'&&(e.key==='Enter
 /* lane interactions */
 let DR=null;const wv=$('wv');
 function ltClick(e){const b=e.target.closest('[data-la]');if(!b)return;const a=b.dataset.la,s=cur();if(!s)return;
+  if(a==='secs')return $('pop').hidden||popKind!=='secs'?secsPop(b):closePop();
   if(a==='load')return $('af').click();if(a==='sync')return $('pop').hidden||popKind!=='sync'?syncPop(b):closePop();if(a==='z-')return zoom(1.6);if(a==='z+')return zoom(1/1.6);if(a==='zf'){V.auto=true;return renderLane()}
   if(a==='b-'||a==='b+'){edit(()=>{s.bpm=clamp(Math.round((BP(s)+(a==='b+'?.1:-.1))*100)/100,20,400)},'lane');refreshLoop();renderTop();renderSheet();return}
   if(a==='o-'||a==='o+'){const d=(e.altKey?.001:.01)*(a==='o+'?1:-1);edit(()=>{s.offset=Math.round((s.offset+d)*1000)/1000},'lane');refreshLoop();renderSheet();return}
@@ -1260,15 +1299,19 @@ document.addEventListener('dragleave',e=>{if(!e.relatedTarget)wv.classList.remov
 document.addEventListener('drop',e=>{wv.classList.remove('dz');const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();const s=cur();if(!s)return;if(/\.(txt)$/i.test(f.name))return;pickAudio(f)}});
 wv.addEventListener('pointerdown',e=>{const s=cur();if(!s||e.button)return;const W=wv.clientWidth,r=wv.getBoundingClientRect(),x0=e.clientX-r.left,t0=laneT(x0,W),h=e.target.closest('[data-h]'),reg=e.target.closest('[data-r]');
   wv.setPointerCapture(e.pointerId);const L=TL();
+  if(e.pointerType!=='mouse'){DR={k:'pan',x0,t0,t:t0,v0:V.t0,v1:V.t1,i:reg?+reg.dataset.r:null,was:T.on,moved:false};return}
   if(h&&!S.ro){pushUndo();if(h.dataset.h==='L')DR={k:'off',o:s.offset,x0};else{const i=+h.dataset.h;DR={k:e.altKey?'str':'bars',i,x0,b0:s.sections[i].bars,bpm0:s.sections[i].bpm,el:h};h.classList.add('dr')}}
   else{DR={k:'scrub',x0,t0,t:t0,i:reg?+reg.dataset.r:null,was:T.on,moved:false};if(T.on){T.on=false;halt()}scrubTo(t0)}});
 wv.addEventListener('pointermove',e=>{if(!DR)return;const s=cur(),W=wv.clientWidth,r=wv.getBoundingClientRect(),x=e.clientX-r.left,t=laneT(x,W);
   if(DR.k==='scrub'){if(Math.abs(x-DR.x0)>3)DR.moved=true;DR.t=t;scrubTo(t);return}
+  if(DR.k==='pan'){if(Math.abs(x-DR.x0)>6)DR.moved=true;if(!DR.moved)return;const d=(x-DR.x0)/W*(DR.v1-DR.v0);V.t0=DR.v0-d;V.t1=DR.v1-d;V.auto=false;renderLane();return}
   if(DR.k==='off'){s.offset=Math.round(t*1000)/1000;chg();renderLane();return}
   const q=TL()[DR.i],x2=s.sections[DR.i];
   if(DR.k==='bars'){const beat=(t-q.t0)/q.spb;let acc=0,n=0;while(n<256){const w=(x2.bl&&x2.bl[n])||BT(s);if(acc+w/2>beat)break;acc+=w;n++}n=Math.max(1,n);if(n!==x2.bars){x2.bars=n;chg();renderLane()}}
   else if(DR.k==='str'&&t>q.t0+.3){x2.bpm=clamp(Math.round(geo(s,x2).tb*60/(t-q.t0)*100)/100,20,400);chg();renderLane()}});
+wv.addEventListener('pointercancel',()=>{if(DR&&DR.k==='pan')DR=null});
 wv.addEventListener('pointerup',e=>{if(!DR)return;const d=DR,s=cur();DR=null;
+  if(d.k==='pan'){if(d.moved)return;d.k='scrub';if(d.was){T.on=false;halt()}}
   if(d.k==='scrub'){if(!d.moved&&d.i!=null){const q=TL()[d.i],b=barAt(geo(s,q.x),Math.max(0,(d.t0-q.t0)/q.spb));S.c={...S.c,i:d.i,b,s:0};S.sel=null;markSel();placeCur(true)}T.pos=d.t;if(audioReady())au.currentTime=clamp(d.t,0,PK?PK.dur:1e9);if(d.was)play(d.t,true);return}
   if(d.k==='bars'){const x=s.sections[d.i],n=x.bars;x.bars=d.b0;setBars(d.i,n)}
   chg();refreshLoop();touch(s.id);renderSheet();renderLane();if(d.k==='str')toast(s.sections[d.i].name+' tempo '+s.sections[d.i].bpm+' bpm')});
